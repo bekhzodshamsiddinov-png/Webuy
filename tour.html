@@ -111,7 +111,7 @@ html.pano #scene:active{cursor:grabbing}
 #lift .n{font-family:var(--display);font-size:clamp(90px,16vw,200px);line-height:1}
 #lift .k{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7a6f60}
 
-.hot{position:absolute;left:0;top:0;pointer-events:auto;all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;transform:translate(-14px,-50%);opacity:0;transition:opacity .3s}
+.hot{all:unset;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;transform:translate(-14px,-50%);opacity:0;transition:opacity .3s}
 .hot .dot{width:28px;height:28px;border-radius:50%;background:rgba(201,164,107,.25);display:grid;place-items:center;position:relative}
 .hot .dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 0 rgba(201,164,107,.7);animation:ping 2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(201,164,107,.7)}80%,100%{box-shadow:0 0 0 14px rgba(201,164,107,0)}}
@@ -832,7 +832,7 @@ requestAnimationFrame(frame);
 /* deep link from 3d.html: tour.html#xonadon-A-9 opens straight at the apartment */
 {const m=location.hash.match(/^#xonadon-([A-Z])-(\d+)$/);if(m){const no=`${m[1]}-${m[2]}06`;$('#aptNo').textContent=no;$('#panoApt').textContent=no;
   const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:60;background:#f3eee6;color:#1b1d22;display:grid;place-items:center;font:400 28px Georgia,serif;transition:opacity 1.4s';cover.textContent=m[2]+'-qavat';document.body.appendChild(cover);
-  const go=()=>{window.scrollTo(0,.9*maxScroll());pS=.9;setTimeout(()=>{cover.style.opacity=0;setTimeout(()=>cover.remove(),1500);},700);};
+  const go=()=>{window.scrollTo(0,.95*maxScroll());pS=.95;setTimeout(()=>{cover.style.opacity=0;setTimeout(()=>cover.remove(),1500);},700);};
   if(document.readyState==='complete')requestAnimationFrame(go);else addEventListener('load',()=>requestAnimationFrame(go));}}
 </script>
 
