@@ -24,6 +24,8 @@ Sayt GitHub Pages orqali `gh-pages` branch'idan chiqadi. O'zgarishlar `main`ga p
 | Fayl | Vazifasi |
 |---|---|
 | `index.html` | Bosh sahifa: video hero, scroll bilan boshqariladigan 2 ta film, bino turlari, qavat tanlash, infratuzilma videolari, galereya, forma |
+| `3d.html` | Majmuaning haqiqiy 3D modeli (3ds Max → GLB, 528 MB → 15 MB): bulutlardan tushish, erkin aylanish, bino va qavat tanlash, kun/kech rejimi, xonadonga kirish. Binolar va qavat balandliklari `BLD` massivida, material ranglari `MAP`/`P` jadvallarida |
+| `assets/model/` | `site.glb` (meshopt bilan siqilgan) va daraxtlar uchun yer nuqtalari |
 | `sayohat.html` | Interaktiv kinematik sayohat: 9 sahna, bosiladigan nuqtalar, o'tish videolari, bino kartochkalari. Sahnalar `S` massivida, `sayohat.html#yard` kabi to'g'ridan-to'g'ri havola ishlaydi |
 | `tour.html` | Namunaviy 3D sayohat: bino, lobbi, lift, xonadon, 360° rejim |
 | `assets/img/` | Renderlar: `*.webp` (1100 px) va `*-xl.webp` (2400 px, galereya uchun) |

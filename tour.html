@@ -829,6 +829,11 @@ function frame(now){
   if(first){first=false;$('#loader').classList.add('gone');}
 }
 requestAnimationFrame(frame);
+/* deep link from 3d.html: tour.html#xonadon-A-9 opens straight at the apartment */
+{const m=location.hash.match(/^#xonadon-([A-Z])-(\d+)$/);if(m){const no=`${m[1]}-${m[2]}06`;$('#aptNo').textContent=no;$('#panoApt').textContent=no;
+  const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:60;background:#f3eee6;color:#1b1d22;display:grid;place-items:center;font:400 28px Georgia,serif;transition:opacity 1.4s';cover.textContent=m[2]+'-qavat';document.body.appendChild(cover);
+  const go=()=>{window.scrollTo(0,.9*maxScroll());pS=.9;setTimeout(()=>{cover.style.opacity=0;setTimeout(()=>cover.remove(),1500);},700);};
+  if(document.readyState==='complete')requestAnimationFrame(go);else addEventListener('load',()=>requestAnimationFrame(go));}}
 </script>
 
 </body>
