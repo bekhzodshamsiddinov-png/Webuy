@@ -254,26 +254,26 @@ const P={
   stucco:[0xdcd6cc,.85],stuccoW:[0xe9e5dd,.8],brick:[0x6c5a4d,.9],podium:[0x47433f,.7],band:[0x8d847a,.8],pier:[0x77716a,.85],
   beige:[0xd5c9b5,.85],taupe:[0x8c7e70,.8],roof:[0x9e9b96,.9],parapet:[0xb9b4ac,.85],slab:[0xd2ccc2,.85],
   grass:[0x5f7a3c,1],asph:[0x56585b,.95],pave:[0xb3afa7,.9],paveL:[0xc8c3b9,.9],stone:[0x8f8a82,.85],curb:[0xd9b13e,.7],mark:[0xe9e7e1,.7],
-  frame:[0x34322f,.5],lattice:[0x4b4540,.6],door:[0x4b3a2d,.6],sand:[0xdcc89c,1],burg:[0x7d3b34,.8],grey:[0x8e8e8c,.8],
+  frame:[0x34322f,.5],rail:[0x2f2d2b,.45],lattice:[0x4b4540,.6],door:[0x4b3a2d,.6],sand:[0xdcc89c,1],burg:[0x7d3b34,.8],grey:[0x8e8e8c,.8],
   playB:[0x2f5fa8,.5],playR:[0xb8413a,.5],playY:[0xe0b33a,.5],wood:[0x9b6a3d,.7],dark:[0x2b2b2c,.5],metal:[0x9aa3ab,.35],detail:[0x5f5c58,.7],
 };
 const MAP={
   50:'grass',52:'asph',20:'pave',51:'paveL',49:'paveL',53:'mark',28:'mark',10:'curb',29:'stone',27:'stone',6:'slab',30:'slab',173:'slab',208:'stone',
-  1:'stucco',2:'stuccoW',0:'brick',7:'podium',4:'band',26:'pier',217:'roof',215:'parapet',216:'parapet',
-  172:'beige',171:'stuccoW',32:'beige',194:'taupe',148:'taupe',149:'taupe',150:'taupe',193:'parapet',168:'parapet',192:'stuccoW',
-  54:'frame',55:'frame',176:'frame',177:'frame',151:'frame',152:'frame',24:'frame',22:'frame',23:'frame',25:'frame',21:'frame',157:'frame',156:'frame',184:'frame',185:'frame',
-  45:'lattice',46:'lattice',47:'lattice',56:'lattice',57:'lattice',31:'lattice',169:'lattice',170:'lattice',153:'lattice',
+  1:'stucco',2:'stuccoW',0:'brick',7:'podium',4:'band',9:'rail',45:'rail',147:'rail',217:'roof',215:'parapet',216:'parapet',
+  172:'beige',171:'stuccoW',32:'beige',194:'lattice',149:'frame',150:'taupe',193:'parapet',168:'parapet',192:'stuccoW',
+  55:'frame',47:'frame',177:'frame',152:'frame',24:'frame',22:'frame',23:'frame',25:'frame',21:'frame',157:'frame',156:'frame',184:'frame',185:'frame',
+  56:'lattice',57:'lattice',31:'lattice',169:'lattice',170:'lattice',153:'lattice',
   127:'stone',174:'stone',175:'stone',11:'stone',154:'door',178:'door',
   210:'sand',211:'burg',209:'grey',212:'wood',196:'wood',203:'playB',48:'dark',195:'playR',198:'playY',199:'playB',200:'playR',201:'playY',202:'playR',204:'playY',214:'wood',
   17:'dark',12:'dark',68:'metal',
 };
-const GLASS=new Set([9,147,139,182,158,159,183,186,167,125]);
+const GLASS=new Set([54,26,46,176,148,151,139,182,158,159,183,186,167,125]);
 const matCache={};
 function matFor(k){
   if(matCache[k])return matCache[k];let m;
   if(GLASS.has(k)){m=new THREE.MeshStandardMaterial({color:0x1c2530,metalness:.9,roughness:.06,envMapIntensity:.9});patch(m,true);}
   else{const [c,r]=P[MAP[k]||'detail'];m=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMapIntensity:.5});patch(m,false);}
-  return matCache[k]=m;
+  m.userData.env=m.envMapIntensity;return matCache[k]=m;
 }
 
 /* ---------- context: ground, distant blocks, clouds ---------- */
@@ -433,7 +433,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   if(night!==nightT){night+=Math.sign(nightT-night)*Math.min(Math.abs(nightT-night),dt*.8);
     const a=SKY.day,b=SKY.eve,m=(x,y)=>x+(y-x)*night;
     skyU.top.value.set(...a.top.map((v,i)=>m(v,b.top[i])));skyU.mid.value.set(...a.mid.map((v,i)=>m(v,b.mid[i])));skyU.hor.value.set(...a.hor.map((v,i)=>m(v,b.hor[i])));skyU.sunC.value.set(...a.sun.map((v,i)=>m(v,b.sun[i])));
-    scene.fog.color.set(a.fog).lerp(new THREE.Color(b.fog),night);sun.intensity=m(a.sunI,b.sunI);sun.color.setRGB(1,m(.94,.6),m(.86,.42));hemi.intensity=m(a.hemi,b.hemi);U.uNight.value=night;renderer.toneMappingExposure=m(a.exp,b.exp);}
+    scene.fog.color.set(a.fog).lerp(new THREE.Color(b.fog),night);sun.intensity=m(a.sunI,b.sunI);sun.color.setRGB(1,m(.94,.6),m(.86,.42));hemi.intensity=m(a.hemi,b.hemi);U.uNight.value=night;renderer.toneMappingExposure=m(a.exp,b.exp);
+    for(const k in matCache){const mm=matCache[k];mm.envMapIntensity=mm.userData.env*(1-.85*night);}}
   sky.position.copy(camera.position);
   // pins follow buildings
   BLD.forEach((b,i)=>{tmp.set(...b.pin).project(camera);const el=pins[i];const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1&&!intro;el.style.opacity=vis?1:0;
