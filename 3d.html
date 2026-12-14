@@ -145,6 +145,37 @@ header>*{pointer-events:auto}
 .rlist button:hover span,.rlist button[aria-current="true"] span{color:#fff}
 .rlist button:focus-visible{outline:2px solid var(--bronze-l)}
 #c.look{cursor:grab}#c.look:active{cursor:grabbing}
+
+/* unit / plan viewer */
+#uv{position:fixed;inset:0;z-index:35;background:rgba(10,11,13,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:minmax(0,1fr) 360px;opacity:0;pointer-events:none;transition:opacity .5s}
+#uv.on{opacity:1;pointer-events:auto}
+#uv .stage{position:relative;overflow:hidden;margin:calc(70px + var(--st)) 0 calc(20px + var(--sb)) var(--sl);background:#f3eee6;touch-action:none;cursor:grab}
+#uv .stage:active{cursor:grabbing}
+#uv .stage img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none;transition:opacity .35s}
+#uv .tabs{position:absolute;z-index:2;left:12px;top:12px;display:flex;gap:4px}
+#uv .tabs button{all:unset;cursor:pointer;padding:9px 13px;font:500 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;background:rgba(16,17,20,.75);color:#fff}
+#uv .tabs button[aria-pressed="true"]{background:var(--bronze)}
+#uv .zoom{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;gap:4px}
+#uv .zoom button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;background:rgba(16,17,20,.75);color:#fff;font-size:18px}
+#uv .zoom button:hover,#uv .tabs button:hover{background:var(--bronze)}
+#uv .nav{position:absolute;z-index:2;top:50%;transform:translateY(-50%);all:unset;cursor:pointer}
+#uv .side{margin:calc(70px + var(--st)) var(--sr) calc(20px + var(--sb)) 0;padding:22px;overflow-y:auto;border-left:0}
+#uv .side h3{font:400 30px/1.05 var(--display);margin:10px 0 2px}
+#uv .side .big{font:400 46px/1 var(--display);margin:14px 0 4px}
+#uv .side .big small{font:400 18px var(--display);color:var(--muted)}
+#uv table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+#uv td{padding:9px 0;border-bottom:1px solid var(--line)}
+#uv td:last-child{text-align:right;font:500 12.5px var(--mono);font-variant-numeric:tabular-nums}
+#uv td:first-child{color:var(--muted);width:28px;font:500 11px var(--mono)}
+#uv .st{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border:1px solid currentColor}
+#uv .st.free{color:var(--free)}#uv .st.res{color:var(--res)}#uv .st.sold{color:var(--muted)}
+#uv .pn{display:flex;gap:6px;margin-top:10px}
+#uv .pn .btn{flex:1}
+#uv .x{position:absolute;z-index:3;right:var(--sr);top:calc(16px + var(--st))}
+@media (max-width:860px){#uv{grid-template-columns:1fr;grid-template-rows:55% 45%}#uv .stage{margin:calc(64px + var(--st)) var(--sr) 8px var(--sl)}#uv .side{margin:0 var(--sr) calc(12px + var(--sb)) var(--sl)}}
+.unit.btnu{cursor:pointer;text-align:left;font:inherit;color:inherit;background:none}
+.unit.btnu:hover{border-color:var(--bronze-l);background:rgba(201,164,107,.08)}
+.unit.btnu:focus-visible{outline:2px solid var(--bronze-l)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -177,6 +208,11 @@ header>*{pointer-events:auto}
   <div class="row"><button class="btn fill" id="go" disabled>Yuklanmoqda…</button><div class="prog"><i><b id="pb"></b></i><span id="pt">0%</span></div></div>
 </div>
 
+<div id="uv" role="dialog" aria-modal="true" aria-label="Xonadon rejasi">
+  <div class="stage" id="uvStage"><div class="tabs" id="uvTabs"></div><img id="uvImg" alt=""><div class="zoom"><button id="zOut" aria-label="Kichraytirish">−</button><button id="zFit" aria-label="Asl o'lcham">⤢</button><button id="zIn" aria-label="Kattalashtirish">+</button></div></div>
+  <aside class="side glass" id="uvSide"></aside>
+  <button class="btn x" id="uvX">✕ Yopish</button>
+</div>
 <div id="lift"><div class="kk">Lift · yuqoriga</div><div class="n" id="liftN">1</div><div class="kk">qavat</div></div>
 <div id="fail" hidden><div><h2 style="font:400 32px var(--display)">3D ko'rinish ochilmadi</h2><p style="color:var(--muted)">Brauzeringiz WebGL'ni qo'llab-quvvatlamaydi. Chrome, Edge yoki Safari'ning yangi versiyasida oching.</p><a class="btn" href="./">Asosiy sahifaga qaytish</a></div></div>
 
@@ -209,7 +245,7 @@ const floorY=n=>n===1?[1.6,6]:[6+3*(n-2),9+3*(n-2)];
 let seed=11;const RND=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
 const TYPES=[["1 xonali",42],["2 xonali",64],["3 xonali",86],["2 xonali",71],["1 xonali",45],["3 xonali",92]];
 BLD.forEach(b=>{b.units={};for(let f=2;f<=b.floors;f++){b.units[f]=TYPES.slice(0,b.id==='A'?6:4).map(([r,m],i)=>{const x=RND();return{no:`${b.id}-${f}${String(i+1).padStart(2,'0')}`,r,m:m+Math.round(RND()*4),st:x<.42?'free':x<.6?'res':'sold'};});}});
-const freeOn=(b,f)=>f<2?0:b.units[f].filter(u=>u.st==='free').length;
+const freeOn=(b,f)=>(b.units[f]||[]).filter(u=>u.st==='free').length;
 
 /* ---------- renderer ---------- */
 const canvas=$('#c');
@@ -385,13 +421,15 @@ function floorView(){const b=BLD[selB];
 }
 function renderFloorCard(){const b=BLD[selB],fc=$('#fc');if(!fc)return;
   if(!selF){fc.innerHTML=`<p class="note">Qavat ustiga sichqonchani olib boring — u binoda yonadi. Bosing — xonadonlar chiqadi.</p>`;return;}
-  if(selF===1){fc.innerHTML=`<div class="k" style="margin-top:12px">1-qavat</div><p style="margin:8px 0">Tijorat maydonlari, kirish va xizmat ko'rsatish joylari.</p><div class="acts"><a class="btn fill" href="./#aloqa">Ijara haqida so'rash</a></div>`;return;}
-  const us=b.units[selF],free=us.filter(u=>u.st==='free').length;const ST={free:'Sotuvda',res:'Bron',sold:'Sotilgan'};
-  fc.innerHTML=`<div class="k" style="margin-top:12px">${selF}-qavat · ${free} ta sotuvda</div>
-   <div class="units">${us.map(u=>`<div class="unit ${u.st}"><b>${u.r}</b><span>№ ${u.no} · ${u.m} m²</span><em>${ST[u.st]}</em></div>`).join('')}</div>
-   <div class="acts"><button class="btn fill" id="enter">Xonadon ichiga kirish</button><a class="btn" href="./#aloqa">Narxni bilish</a></div>
-   <p class="note">Xonadonlar ro'yxati va holati namuna.</p>`;
-  $('#enter').onclick=enterApartment;}
+  const us=b.units[selF]||[];const ST={free:'Sotuvda',res:'Bron',sold:'Sotilgan'};const real=b.id==='A'&&us.length&&us[0].cat;
+  if(!us.length){fc.innerHTML=`<div class="k" style="margin-top:12px">1-qavat</div><p style="margin:8px 0">Tijorat maydonlari, kirish va xizmat ko'rsatish joylari.</p><div class="acts"><a class="btn fill" href="./#aloqa">Ijara haqida so'rash</a></div>`;return;}
+  const free=us.filter(u=>u.st==='free').length;
+  fc.innerHTML=`<div class="k" style="margin-top:12px">${selF}-qavat · ${us.length} xonadon · ${free} ta sotuvda</div>
+   <div class="units">${us.map((u,i)=>`<button class="unit btnu ${u.st}" data-i="${i}"><b>${u.r}</b><span>№ ${u.no} · ${String(u.m).replace('.',',')} m²</span><em>${ST[u.st]}</em></button>`).join('')}</div>
+   <div class="acts">${real?'<button class="btn fill" id="fPlan">Qavat rejasi</button>':'<button class="btn fill" id="enter">Xonadon ichiga kirish</button>'}<a class="btn" href="./#aloqa">Narxni bilish</a></div>
+   <p class="note">${real?'Xonadonni bosing — uning 3D rejasi ochiladi. Holati namuna.':'Bu blok rejalari hali kelmagan: ichki ko\'rinish namunaviy.'}</p>`;
+  fc.querySelectorAll('.btnu').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(real)flyToUnit(b,selF,us,i);else enterApartment();});
+  const fp=$('#fPlan');if(fp)fp.onclick=()=>openPlans(selF);const en=$('#enter');if(en)en.onclick=enterApartment;}
 function pickFloor(n){selF=n;panel.querySelectorAll('.floors button').forEach(x=>x.setAttribute('aria-current',+x.dataset.n===n));renderFloorCard();setHL();
   const b=BLD[selB];const y=(floorY(n)[0]+floorY(n)[1])/2;const dir=new THREE.Vector3(...b.view.p).sub(new THREE.Vector3(...b.view.t)).setY(0).normalize();
   const t=[b.view.t[0],y,b.view.t[2]];const dist=mobile?95:78;flyTo([t[0]+dir.x*dist,y+18,t[2]+dir.z*dist],t,1.4);}
@@ -410,7 +448,7 @@ function hit(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);r
   if(!r){tip.hidden=true;if(hovF){hovB=-1;hovF=0;setHL();}canvas.classList.remove('pick');return null;}
   const b=BLD[r.object.userData.b];const y=r.point.y;let f=y<6?1:Math.floor((y-6)/3)+2;f=clamp(f,1,b.floors);
   hovB=r.object.userData.b;hovF=f;setHL();canvas.classList.add('pick');
-  tip.innerHTML=f===1?`<b>${b.id} · 1-qavat</b><span>Tijorat maydonlari</span>`:`<b>${b.id} · ${f}-qavat</b><span>${b.units[f].length} xonadon · ${freeOn(b,f)} tasi sotuvda</span>`;
+  const un=b.units[f]||[];tip.innerHTML=!un.length?`<b>${b.id} · 1-qavat</b><span>Tijorat maydonlari</span>`:`<b>${b.id} · ${f}-qavat</b><span>${un.length} xonadon · ${freeOn(b,f)} tasi sotuvda</span>`;
   tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.hidden=false;return {b:r.object.userData.b,f};}
 
 /* controls */
@@ -623,6 +661,70 @@ canvas.addEventListener('pointermove',e=>{if(pano>=0&&lookDrag){yaw-=(e.clientX-
 addEventListener('pointerup',()=>lookDrag=null);
 canvas.addEventListener('wheel',e=>{if(pano<0)return;e.preventDefault();camera.fov=clamp(camera.fov+e.deltaY*.04,35,90);camera.updateProjectionMatrix();},{passive:false});
 addEventListener('keydown',e=>{if(pano<0)return;if(e.key==='ArrowLeft')yaw+=.12;if(e.key==='ArrowRight')yaw-=.12;if(e.key==='Escape')$('#toPlan')?.click();});
+
+
+/* ---------- real A-block catalogue (from the project's floor plans) ---------- */
+let CAT=[],FPL=[];
+const catReady=Promise.all([fetch('assets/plans/units.json').then(r=>r.json()),fetch('assets/plans/floors.json').then(r=>r.json())]).then(([u,f])=>{CAT=u;FPL=f;
+  const A=BLD[0];let sd=77;const RR=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(let fl=1;fl<=A.floors;fl++){const groups=fl===1?['1']:fl===2?['2','2-16']:['2-16','3-16'];
+    A.units[fl]=CAT.filter(u=>groups.includes(u.floors)).map((u,i)=>{const x=RR();return{no:`A-${fl}${String(i+1).padStart(2,'0')}`,r:u.rooms,m:u.area,st:x<.45?'free':x<.63?'res':'sold',cat:u};});}
+  if(panel.classList.contains('on')&&selB===0)floorView();
+}).catch(()=>{});
+const floorPlansFor=f=>FPL.filter(p=>f===1?p.floors==='1':f===2?(p.floors==='2'||p.floors==='2-16'):(p.floors==='3-16'||p.floors==='2-16'));
+const uv=$('#uv'),uvImg=$('#uvImg'),uvStage=$('#uvStage');
+let zs=1,zx=0,zy=0,zDrag=null,pinch=null,uvList=[],uvIdx=0,uvKind='unit',uvTab='3d';
+function fit(){const W=uvStage.clientWidth,H=uvStage.clientHeight,w=uvImg.naturalWidth||1,h=uvImg.naturalHeight||1;zs=Math.min(W/w,H/h)*.94;zx=(W-w*zs)/2;zy=(H-h*zs)/2;apply();}
+function apply(){uvImg.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`;}
+function zoomAt(k,cx,cy){const r=uvStage.getBoundingClientRect();cx-=r.left;cy-=r.top;const ns=clamp(zs*k,.2,6);zx=cx-(cx-zx)*ns/zs;zy=cy-(cy-zy)*ns/zs;zs=ns;apply();}
+uvStage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
+const ptrs=new Map();
+uvStage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;uvStage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);zDrag={x:e.clientX,y:e.clientY};});
+uvStage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;return;}
+  if(zDrag){zx+=e.clientX-zDrag.x;zy+=e.clientY-zDrag.y;zDrag={x:e.clientX,y:e.clientY};apply();}});
+const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)zDrag=null;};
+uvStage.addEventListener('pointerup',endP);uvStage.addEventListener('pointercancel',endP);
+uvStage.addEventListener('dblclick',fit);
+$('#zIn').onclick=()=>{const r=uvStage.getBoundingClientRect();zoomAt(1.3,r.left+r.width/2,r.top+r.height/2);};
+$('#zOut').onclick=()=>{const r=uvStage.getBoundingClientRect();zoomAt(1/1.3,r.left+r.width/2,r.top+r.height/2);};
+$('#zFit').onclick=fit;
+addEventListener('resize',()=>{if(uv.classList.contains('on'))fit();});
+function setImg(src){uvImg.style.opacity=0;const im=new Image();im.onload=()=>{uvImg.src=src;uvImg.style.opacity=1;fit();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const s0=zs;zs=s0*.86;const r=uvStage.getBoundingClientRect();zx+=uvImg.naturalWidth*s0*.07;zy+=uvImg.naturalHeight*s0*.07;apply();
+    uvImg.style.transition='transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .35s';requestAnimationFrame(()=>{fit();setTimeout(()=>uvImg.style.transition='opacity .35s',1150);});}};im.src=src;}
+function openUnits(list,i,floor){uvKind='unit';uvList=list;uvIdx=i;uvFloor=floor;uvTab='3d';uv.classList.add('on');renderUnit();$('#uvX').focus();}
+let uvFloor=0;
+function renderUnit(){const it=uvList[uvIdx],u=it.cat;const ST={free:'Sotuvda',res:'Bron qilingan',sold:'Sotilgan'};
+  $('#uvTabs').innerHTML=`<button aria-pressed="${uvTab==='3d'}" data-t="3d">3D reja</button><button aria-pressed="${uvTab==='loc'}" data-t="loc">Qavatdagi o'rni</button>`;
+  $('#uvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{uvTab=b.dataset.t;renderUnit();});
+  setImg(uvTab==='3d'?`assets/plans/u/${u.id}.webp`:`assets/plans/loc/${u.id}.webp`);uvImg.alt=`${u.rooms} kvartira, ${u.area} m², ${uvTab==='3d'?'3D reja':'qavatdagi o\'rni'}`;
+  const rows=u.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${String(r[1]).replace('.',',')} m²</td></tr>`).join('');
+  $('#uvSide').innerHTML=`<div class="k">A blok · ${uvFloor}-qavat · № ${it.no}</div><h3>${u.rooms} kvartira</h3><div style="color:var(--muted)">Turi ${u.type}</div>
+   <div class="big">${String(u.area).replace('.',',')} <small>m²</small></div><span class="st ${it.st}">${ST[it.st]}</span>
+   <table><tbody>${rows}</tbody></table>
+   <div class="pn"><button class="btn" id="uvP" ${uvList.length<2?'disabled':''}>← Oldingi</button><button class="btn" id="uvN" ${uvList.length<2?'disabled':''}>Keyingi →</button></div>
+   <div class="pn"><a class="btn fill" href="./#aloqa">Narxni so'rash</a></div>
+   <div class="pn"><button class="btn" id="uvFP">Butun qavat rejasi</button></div>
+   <p class="note">Rejalar loyiha hujjatlaridan. Holati (sotuvda/bron) namuna.</p>`;
+  $('#uvP').onclick=()=>{uvIdx=(uvIdx-1+uvList.length)%uvList.length;renderUnit();};$('#uvN').onclick=()=>{uvIdx=(uvIdx+1)%uvList.length;renderUnit();};
+  $('#uvFP').onclick=()=>openPlans(uvFloor);}
+function openPlans(f){const L=floorPlansFor(f);if(!L.length)return;uvKind='plan';uv.classList.add('on');let i=0;
+  const draw=()=>{const p=L[i];$('#uvTabs').innerHTML=L.map((q,k)=>`<button aria-pressed="${k===i}" data-k="${k}">${k+1}-seksiya</button>`).join('');
+    $('#uvTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw();});setImg(`assets/plans/floor/${p.id}.webp`);uvImg.alt=`${f}-qavat rejasi, ${i+1}-seksiya`;
+    $('#uvSide').innerHTML=`<div class="k">A blok · ${f}-qavat</div><h3>Qavat rejasi</h3><p style="color:#cfc9bf">Mebel joylashuvi bilan chizilgan reja. G'ildirak yoki ikki barmoq bilan kattalashtiring, sichqoncha bilan suring.</p>
+     <div class="pn"><button class="btn" id="pP" ${L.length<2?'disabled':''}>← Oldingi</button><button class="btn" id="pN" ${L.length<2?'disabled':''}>Keyingi →</button></div>
+     <div class="pn"><a class="btn fill" href="./#aloqa">Ko'rishga yozilish</a></div><p class="note">${L.length} ta seksiya rejasi.</p>`;
+    $('#pP').onclick=()=>{i=(i-1+L.length)%L.length;draw();};$('#pN').onclick=()=>{i=(i+1)%L.length;draw();};};
+  draw();$('#uvX').focus();}
+function closeUV(){uv.classList.remove('on');}
+$('#uvX').onclick=closeUV;
+addEventListener('keydown',e=>{if(!uv.classList.contains('on'))return;if(e.key==='Escape')closeUV();if(uvKind==='unit'&&e.key==='ArrowRight')$('#uvN')?.click();if(uvKind==='unit'&&e.key==='ArrowLeft')$('#uvP')?.click();});
+/* cinematic approach then open the unit sheet */
+function flyToUnit(b,f,list,i){const [y0,y1]=floorY(f);const r=b.rects[0];const tx=(r[0]+r[1])/2,tz=(r[2]+r[3])/2;
+  const dir=new THREE.Vector3(...b.view.p).sub(new THREE.Vector3(...b.view.t)).setY(0).normalize();const face=new THREE.Vector3(tx,(y0+y1)/2,tz);
+  flyTo([face.x+dir.x*30,face.y+2,face.z+dir.z*30],[face.x,face.y,face.z],1.6,()=>{$('#liftN').textContent='1';$('#lift').classList.add('on');let n=1;
+    const tick=setInterval(()=>{n++;$('#liftN').textContent=Math.min(n,f);if(n>=f){clearInterval(tick);setTimeout(()=>{openUnits(list,i,f);$('#lift').classList.remove('on');},350);}},Math.max(55,800/f));});}
 
 /* ---------- loop ---------- */
 const tmp=new THREE.Vector3(),lerp3=(a,b,c,t)=>{const u=1-t;return new THREE.Vector3(u*u*a.x+2*u*t*b.x+t*t*c.x,u*u*a.y+2*u*t*b.y+t*t*c.y,u*u*a.z+2*u*t*b.z+t*t*c.z);};
